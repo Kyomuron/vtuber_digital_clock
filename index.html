@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VTuber Digital Clock</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: transparent;
+            font-family: 'Orbitron', monospace;
+            overflow: hidden;
+        }
+        
+        .clock-container {
+            position: relative;
+            padding: 20px;
+        }
+        
+        .time-display {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+        
+        .time-segment {
+            display: flex;
+            gap: 10px;
+            position: relative;
+        }
+        
+        .digit-group {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .digit {
+            font-size: 72px;
+            font-weight: 900;
+            color: #00ffff;
+            text-shadow: 
+                0 0 10px #00ffff,
+                0 0 20px #00ffff,
+                0 0 30px #00ffff,
+                0 0 40px #0088ff,
+                0 0 70px #0088ff,
+                0 0 80px #0088ff,
+                0 2px 4px rgba(0, 0, 0, 0.8);
+            letter-spacing: 5px;
+            min-width: 50px;
+            text-align: center;
+            animation: flicker 2s linear infinite;
+        }
+        
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            95% { opacity: 0.95; }
+        }
+        
+        .colon {
+            font-size: 72px;
+            font-weight: 900;
+            color: #ff00ff;
+            text-shadow: 
+                0 0 10px #ff00ff,
+                0 0 20px #ff00ff,
+                0 0 30px #ff00ff,
+                0 0 40px #ff0088,
+                0 2px 4px rgba(0, 0, 0, 0.8);
+            animation: blink 1s ease-in-out infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.3; }
+        }
+        
+        .date-display {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 24px;
+            color: #fff;
+            text-shadow: 
+                0 0 5px #fff,
+                0 0 10px #fff,
+                0 0 15px #ff00ff,
+                0 2px 4px rgba(0, 0, 0, 0.8);
+            letter-spacing: 3px;
+            opacity: 0.9;
+        }
+        
+        .day-display {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 18px;
+            color: #00ff88;
+            text-shadow: 
+                0 0 5px #00ff88,
+                0 0 10px #00ff88,
+                0 2px 4px rgba(0, 0, 0, 0.8);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        /* 秒数部分の画像オーバーレイ */
+        .seconds-container {
+            position: relative;
+        }
+        
+        .special-image {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .special-image.active {
+            opacity: 1;
+        }
+        
+        .special-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        /* Glitch effect */
+        @keyframes glitch {
+            0%, 100% { 
+                text-shadow: 
+                    0 0 10px #00ffff,
+                    0 0 20px #00ffff,
+                    0 0 30px #00ffff,
+                    0 0 40px #0088ff,
+                    0 2px 4px rgba(0, 0, 0, 0.8);
+            }
+            20% {
+                text-shadow: 
+                    2px 0 10px #ff00ff,
+                    -2px 0 20px #00ffff,
+                    0 0 30px #00ffff,
+                    0 0 40px #0088ff,
+                    0 2px 4px rgba(0, 0, 0, 0.8);
+            }
+            40% {
+                text-shadow: 
+                    -2px 0 10px #00ff00,
+                    2px 0 20px #00ffff,
+                    0 0 30px #00ffff,
+                    0 0 40px #0088ff,
+                    0 2px 4px rgba(0, 0, 0, 0.8);
+            }
+        }
+        
+        .digit:nth-child(odd) {
+            animation: flicker 2s linear infinite, glitch 10s linear infinite;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .digit, .colon {
+                font-size: 48px;
+            }
+            .digit {
+                min-width: 35px;
+            }
+            .date-display {
+                font-size: 18px;
+            }
+            .day-display {
+                font-size: 14px;
+            }
+            .clock-container {
+                padding: 15px;
+            }
+            .special-image {
+                width: 80px;
+                height: 60px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .digit, .colon {
+                font-size: 36px;
+            }
+            .digit {
+                min-width: 25px;
+            }
+            .date-display {
+                font-size: 16px;
+            }
+            .day-display {
+                font-size: 12px;
+            }
+            .clock-container {
+                padding: 10px;
+            }
+            .special-image {
+                width: 60px;
+                height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="clock-container" id="clockContainer">
+        <div class="time-display">
+            <div class="time-segment">
+                <div class="digit-group">
+                    <span class="digit" id="hour1">0</span>
+                    <span class="digit" id="hour2">0</span>
+                </div>
+            </div>
+            <span class="colon">:</span>
+            <div class="time-segment">
+                <div class="digit-group">
+                    <span class="digit" id="min1">0</span>
+                    <span class="digit" id="min2">0</span>
+                </div>
+            </div>
+            <span class="colon">:</span>
+            <div class="time-segment seconds-container">
+                <div class="special-image" id="specialImage">
+                    <img src="image.png" alt="Special Effect" onerror="this.style.display='none'">
+                </div>
+                <div class="digit-group">
+                    <span class="digit" id="sec1">0</span>
+                    <span class="digit" id="sec2">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="date-display" id="date">2024.01.01</div>
+        <div class="day-display" id="day">MONDAY</div>
+    </div>
+    
+    <script>
+        // 3の倍数または3の付く数字かチェック
+        function isSpecialNumber(num) {
+            // 3の倍数
+            if (num % 3 === 0 && num !== 0) {
+                return true;
+            }
+            // 3の付く数字（十の位または一の位に3が含まれる）
+            if (num.toString().includes('3')) {
+                return true;
+            }
+            return false;
+        }
+        
+        let lastSecond = -1;
+        
+        function updateClock() {
+            const now = new Date();
+            
+            // 時刻の取得と表示
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const currentSecond = now.getSeconds();
+            
+            // 各桁を個別に更新
+            document.getElementById('hour1').textContent = hours[0];
+            document.getElementById('hour2').textContent = hours[1];
+            document.getElementById('min1').textContent = minutes[0];
+            document.getElementById('min2').textContent = minutes[1];
+            document.getElementById('sec1').textContent = seconds[0];
+            document.getElementById('sec2').textContent = seconds[1];
+            
+            // 日付の取得と表示
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const date = String(now.getDate()).padStart(2, '0');
+            document.getElementById('date').textContent = `${year}.${month}.${date}`;
+            
+            // 曜日の取得と表示
+            const days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+            const dayOfWeek = days[now.getDay()];
+            document.getElementById('day').textContent = dayOfWeek;
+            
+            // 3の倍数と3の付く数字の時に画像を表示
+            if (currentSecond !== lastSecond) {
+                if (isSpecialNumber(currentSecond)) {
+                    document.getElementById('specialImage').classList.add('active');
+                    
+                    // 500ミリ秒後に画像を非表示
+                    setTimeout(() => {
+                        document.getElementById('specialImage').classList.remove('active');
+                    }, 500);
+                }
+                lastSecond = currentSecond;
+            }
+        }
+        
+        // 初回実行
+        updateClock();
+        
+        // 1秒ごとに更新
+        setInterval(updateClock, 1000);
+        
+        // ランダムなグリッチエフェクト（たまに発生）
+        setInterval(() => {
+            if (Math.random() < 0.05) { // 5%の確率で発生
+                const digits = document.querySelectorAll('.digit');
+                const randomDigit = digits[Math.floor(Math.random() * digits.length)];
+                randomDigit.style.transform = `translateX(${Math.random() * 4 - 2}px)`;
+                setTimeout(() => {
+                    randomDigit.style.transform = 'translateX(0)';
+                }, 100);
+            }
+        }, 2000);
+    </script>
+</body>
+</html>
